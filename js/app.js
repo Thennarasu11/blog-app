@@ -169,7 +169,7 @@ async function blogDetails(){
  try{
   const post=await api('/blogs/'+encodeURIComponent(id));
   const author=post.author?.name||'BlogVerse Writer';
-  const date=post.createdAt?new Date(post.createdAt).toLocaleDateString(undefined,{year:'long',month:'long',day:'numeric'}):'';
+  const date=post.createdAt?new Date(post.createdAt).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'';
   const paragraphs=String(post.content||'').split(/\n\s*\n/).map(part=>'<p>'+esc(part).replace(/\n/g,'<br>')+'</p>').join('');
   const tags=(post.tags||[]).map(tag=>'<span class="tag">'+esc(tag)+'</span>').join('');
   root.innerHTML='<article class="detail-card fade-in-up"><a class="detail-back" href="index.html#featured">← Back to all blogs</a><div class="detail-cover"><span>'+esc(post.category||'General')+'</span><strong>✍</strong></div><div class="detail-content"><span class="detail-category">'+esc(post.category||'General')+'</span><h1>'+esc(post.title)+'</h1><div class="detail-meta"><span>By '+esc(author)+'</span><span>'+esc(date)+'</span></div><div class="detail-tags">'+tags+'</div><div class="detail-body">'+paragraphs+'</div><a class="btn btn-primary" href="index.html#featured">Explore more blogs</a></div></article>';
