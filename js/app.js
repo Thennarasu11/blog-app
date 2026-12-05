@@ -1,4 +1,22 @@
 /* BlogVerse frontend API integration */
+const THEME_KEY = 'bv_theme';
+const getTheme = () => {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {}
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+const applyTheme = (theme) => {
+  document.documentElement.setAttribute('data-theme', theme);
+  const btn = $('themeToggle');
+  if (btn) {
+    const dark = theme === 'dark';
+    btn.textContent = dark ? '☀️ Light' : '🌙 Dark';
+    btn.setAttribute('aria-pressed', String(dark));
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+};
 const API_BASE = window.API_BASE_URL || 'http://127.0.0.1:5000/api';
 const getToken = () => { try { return sessionStorage.getItem('bv_token') || ''; } catch { return ''; } };
 const setToken = (t) => { try { t ? sessionStorage.setItem('bv_token', t) : sessionStorage.removeItem('bv_token'); } catch {} };
@@ -41,6 +59,20 @@ async function handleLogout(){try{await api('/auth/logout',{method:'POST'});}cat
 function initMobileNav(){
  const h=document.querySelector('.hamburger'),m=document.querySelector('.nav-menu');
  if(h&&m)h.addEventListener('click',()=>{m.classList.toggle('show');h.classList.toggle('active')});
+}
+function initThemeToggle(){
+ const container=document.querySelector('.navbar .container');
+ if(!container||$('themeToggle'))return;
+ const btn=document.createElement('button');
+ btn.id='themeToggle';btn.type='button';btn.className='theme-toggle';
+ const hamburger=container.querySelector('.hamburger');
+ if(hamburger)hamburger.before(btn);else container.appendChild(btn);
+ applyTheme(getTheme());
+ btn.addEventListener('click',()=>{
+  const next=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  try{localStorage.setItem(THEME_KEY,next)}catch{}
+  applyTheme(next);
+ });
 }
 async function loadHome(){
  const grid=$('blogGrid');if(!grid)return;
@@ -209,7 +241,8 @@ async function analyticsPage(){
  }catch(err){table.innerHTML='<tr><td colspan="5">Unable to load analytics: '+esc(err.message)+'</td></tr>'}
 }
 
+applyTheme(getTheme());
 document.addEventListener('DOMContentLoaded',async()=>{
- initMobileNav();const user=await currentUser();await updateNav(user);$('sidebarLogout')?.addEventListener('click',event=>{event.preventDefault();handleLogout()});
+ initThemeToggle();initMobileNav();const user=await currentUser();await updateNav(user);$('sidebarLogout')?.addEventListener('click',event=>{event.preventDefault();handleLogout()});
  registerForm();loginForm();loadHome();dashboard();createBlog();blogDetails();profilePage();analyticsPage();
 });
