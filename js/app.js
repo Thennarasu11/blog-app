@@ -1,12 +1,18 @@
 /* BlogVerse frontend API integration */
 const API_BASE = window.API_BASE_URL || 'http://127.0.0.1:5000/api';
+const getToken = () => { try { return sessionStorage.getItem('bv_token') || ''; } catch { return ''; } };
+const setToken = (t) => { try { t ? sessionStorage.setItem('bv_token', t) : sessionStorage.removeItem('bv_token'); } catch {} };
 const api = async (path, options={}) => {
+  const token = getToken();
+  const headers = { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(options.headers || {}) };
   const response = await fetch(API_BASE + path, {
-    ...options, credentials: 'include',
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+    ...options, credentials: 'include', headers
   });
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.message || 'Request failed. Please try again.');
+  if (!response.ok) {
+    if (response.status === 401) setToken('');
+    throw new Error(payload.message || 'Request failed. Please try again.');
+  }
   return payload.data ?? payload;
 };
 const $ = (id) => document.getElementById(id);
@@ -31,7 +37,7 @@ async function updateNav(user) {
     : '<a href="login.html" class="btn btn-sm btn-secondary">Log In</a><a href="register.html" class="btn btn-sm btn-primary">Sign Up</a>';
   $('logoutBtn')?.addEventListener('click',handleLogout);
 }
-async function handleLogout(){try{await api('/auth/logout',{method:'POST'});}catch(error){console.warn('Logout request failed:',error.message)}finally{location.replace('index.html')}}
+async function handleLogout(){try{await api('/auth/logout',{method:'POST'});}catch(error){console.warn('Logout request failed:',error.message)}finally{setToken('');location.replace('index.html')}}
 function initMobileNav(){
  const h=document.querySelector('.hamburger'),m=document.querySelector('.nav-menu');
  if(h&&m)h.addEventListener('click',()=>{m.classList.toggle('show');h.classList.toggle('active')});
@@ -98,7 +104,7 @@ async function loginForm(){
   e.preventDefault();clearErrors(form);const email=$('email').value.trim(),password=$('password').value;
   if(!email||!password){showToast('Enter your email and password','error');return}
   const button=form.querySelector('[type=submit]');button.disabled=true;button.textContent='Logging in…';
-  try{await api('/auth/login',{method:'POST',body:JSON.stringify({email,password})});showToast('Welcome back!');setTimeout(()=>location.href='dashboard.html',600)}
+  try{const res=await api('/auth/login',{method:'POST',body:JSON.stringify({email,password})});if(res?.token)setToken(res.token);showToast('Welcome back!');setTimeout(()=>location.href='dashboard.html',600)}
   catch(err){showToast(err.message,'error')}
   finally{button.disabled=false;button.textContent='Log In'}
  });
