@@ -1,0 +1,3 @@
+git pull
+git am 0001-fix-cross-site-auth-cookie-CORS-origin-live-stats-ca.patch
+git push
