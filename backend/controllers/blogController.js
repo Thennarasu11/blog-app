@@ -1,6 +1,6 @@
 const Blog=require('../models/Blog');
 const asyncHandler=require('../middleware/asyncHandler');
-const populate={path:'author',select:'name email'};
+const populate={path:'author',select:'name'};
 const escapeRegex=value=>String(value).replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/[{}]/g,'\\$&');
 
 exports.list=asyncHandler(async(req,res)=>{

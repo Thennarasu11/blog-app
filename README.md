@@ -115,7 +115,7 @@ The repository includes `render.yaml`, which defines two Render services: a stat
 4. Review the two services in `render.yaml` and deploy the Blueprint.
 5. When prompted, provide the `MONGODB_URI` value for the API service. Use a MongoDB Atlas database and allow network access from Render (Atlas network access configuration).
 6. Render generates `JWT_SECRET` automatically. Keep it private.
-7. The frontend config points to `https://blogverse-api.onrender.com/api` and the CORS origin is configured for `https://blogverse-frontend.onrender.com`. If Render assigns different service URLs, update `js/config.js` and the API service's `FRONTEND_URL` to the actual URLs, commit and redeploy.
+7. The frontend config points to `https://blogverse-api-03s2.onrender.com/api` and the CORS origin is configured for `https://blogverse-frontend-t8e6.onrender.com`. In production `COOKIE_SAME_SITE` must be `"none"` because the frontend and API are on different Render subdomains. If Render assigns different service URLs, update `js/config.js` and the API service's `FRONTEND_URL` to the actual URLs, commit and redeploy.
 8. Confirm the API health endpoint reports a connected database, then test registration, login, blog CRUD, profile update and logout on the live frontend.
 
 Render may take a short time to wake a free service after inactivity. Do not publish a deployment URL as live until both services have finished deploying and the health check succeeds.

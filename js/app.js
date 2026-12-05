@@ -57,6 +57,18 @@ async function loadHome(){
    categorySelect.innerHTML='<option value="">All categories</option>'+categories.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
    categorySelect.value=current;
   }
+  const statPosts=$('statPosts'),statWriters=$('statWriters'),statCategories=$('statCategories'),categoriesGrid=$('categoriesGrid');
+  const categoryCounts=allPosts.reduce((acc,p)=>{const c=p.category||'General';acc.set(c,(acc.get(c)||0)+1);return acc;},new Map());
+  if(statPosts)statPosts.textContent=allPosts.length;
+  if(statWriters)statWriters.textContent=new Set(allPosts.map(p=>p.author?._id||p.author?.name).filter(Boolean)).size;
+  if(statCategories)statCategories.textContent=categoryCounts.size;
+  if(categoriesGrid){
+   const icons={Technology:'💻',Design:'🎨',Tutorials:'📚',Startups:'🚀','AI & ML':'🧠'};
+   const sorted=[...categoryCounts.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+   categoriesGrid.innerHTML=sorted.length
+    ? sorted.map(([name,count])=>'<div class="category-card fade-in-up"><div class="icon">'+(icons[name]||'📝')+'</div><h4>'+esc(name)+'</h4><span>'+count+' '+(count===1?'Post':'Posts')+'</span></div>').join('')
+    : '<p style="grid-column:1/-1;text-align:center;color:var(--gray)">No categories yet. Publish the first post!</p>';
+  }
   searchInput?.addEventListener('input',render);
   categorySelect?.addEventListener('change',render);
   render();

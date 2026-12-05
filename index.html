@@ -57,19 +57,15 @@
     <div class="container">
       <div style="display: flex; justify-content: center; gap: 60px; flex-wrap: wrap; text-align: center;">
         <div>
-          <h3 style="color: var(--primary);">10K+</h3>
-          <p style="color: var(--gray); font-size: 0.9rem;">Active Writers</p>
+          <h3 id="statWriters" style="color: var(--primary);">–</h3>
+          <p style="color: var(--gray); font-size: 0.9rem;">Writers</p>
         </div>
         <div>
-          <h3 style="color: var(--secondary);">50K+</h3>
-          <p style="color: var(--gray); font-size: 0.9rem;">Blog Posts</p>
+          <h3 id="statPosts" style="color: var(--secondary);">–</h3>
+          <p style="color: var(--gray); font-size: 0.9rem;">Published Posts</p>
         </div>
         <div>
-          <h3 style="color: var(--accent);">100K+</h3>
-          <p style="color: var(--gray); font-size: 0.9rem;">Monthly Readers</p>
-        </div>
-        <div>
-          <h3 style="color: var(--success);">25+</h3>
+          <h3 id="statCategories" style="color: var(--success);">–</h3>
           <p style="color: var(--gray); font-size: 0.9rem;">Categories</p>
         </div>
       </div>
@@ -100,33 +96,7 @@
         <h2>🗂️ Browse Categories</h2>
         <p>Find content that matches your interests</p>
       </div>
-      <div class="categories-grid">
-        <div class="category-card fade-in-up">
-          <div class="icon">💻</div>
-          <h4>Technology</h4>
-          <span>42 Posts</span>
-        </div>
-        <div class="category-card fade-in-up">
-          <div class="icon">🎨</div>
-          <h4>Design</h4>
-          <span>28 Posts</span>
-        </div>
-        <div class="category-card fade-in-up">
-          <div class="icon">📚</div>
-          <h4>Tutorials</h4>
-          <span>35 Posts</span>
-        </div>
-        <div class="category-card fade-in-up">
-          <div class="icon">🚀</div>
-          <h4>Startups</h4>
-          <span>19 Posts</span>
-        </div>
-        <div class="category-card fade-in-up">
-          <div class="icon">🧠</div>
-          <h4>AI & ML</h4>
-          <span>23 Posts</span>
-        </div>
-      </div>
+      <div class="categories-grid" id="categoriesGrid"></div>
     </div>
   </section>
 

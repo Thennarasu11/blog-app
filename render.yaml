@@ -14,9 +14,9 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: FRONTEND_URL
-        value: https://blogverse-frontend.onrender.com
+        value: https://blogverse-frontend-t8e6.onrender.com
       - key: COOKIE_SAME_SITE
-        value: lax
+        value: none
 
 staticSites:
   - name: blogverse-frontend
