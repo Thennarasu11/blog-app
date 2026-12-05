@@ -109,11 +109,15 @@ async function loginForm(){
   finally{button.disabled=false;button.textContent='Log In'}
  });
 }
+function renderSidebarUser(user){
+ const el=$('sidebarUser');
+ if(el&&user)el.innerHTML='<div class="avatar-lg">'+esc((user.name||'U')[0].toUpperCase())+'</div><div class="user-info"><h4>'+esc(user.name)+'</h4><span>'+esc(user.email)+'</span></div>';
+}
 async function dashboard(){
  const table=$('postsTable');if(!table)return;
  const user=await currentUser();if(!user){location.href='login.html';return}
  $('welcomeMsg').textContent='Welcome back, '+user.name.split(' ')[0]+'! 👋';
- $('sidebarUser').innerHTML='<div class="avatar-lg">'+esc(user.name[0].toUpperCase())+'</div><div class="user-info"><h4>'+esc(user.name)+'</h4><span>'+esc(user.email)+'</span></div>';
+ renderSidebarUser(user);
  $('totalViews').textContent='—';
  table.innerHTML='<tr><td colspan="5">Loading your posts…</td></tr>';
  try{
@@ -177,7 +181,35 @@ async function blogDetails(){
  }catch(error){root.innerHTML='<div class="create-blog-card"><h2>Unable to load this blog</h2><p>'+esc(error.message)+'</p><a class="btn btn-primary" href="index.html#featured">Back to blogs</a></div>'}
 }
 
+async function analyticsPage(){
+ const table=$('analyticsTable');if(!table)return;
+ const user=await currentUser();if(!user){location.href='login.html';return}
+ renderSidebarUser(user);
+ table.innerHTML='<tr><td colspan="5">Loading analytics…</td></tr>';
+ try{
+  const data=await api('/blogs/mine');const posts=Array.isArray(data)?data:(data.blogs||[]);
+  const wordCount=t=>String(t||'').trim().split(/\s+/).filter(Boolean).length;
+  const total=posts.length,published=posts.filter(p=>p.status!=='draft').length,drafts=total-published;
+  const totalWords=posts.reduce((sum,p)=>sum+wordCount(p.content),0);
+  $('analyticsTotalPosts').textContent=total;
+  $('analyticsPublished').textContent=published;
+  $('analyticsDrafts').textContent=drafts;
+  $('analyticsWords').textContent=totalWords.toLocaleString();
+  $('analyticsAvgWords').textContent=total?('Avg '+(Math.round(totalWords/total)).toLocaleString()+' words/post'):'No posts yet';
+  const byCat=new Map();
+  posts.forEach(p=>{
+   const cat=p.category||'General';
+   const entry=byCat.get(cat)||{published:0,drafts:0,words:0};
+   if(p.status==='draft')entry.drafts++;else entry.published++;
+   entry.words+=wordCount(p.content);
+   byCat.set(cat,entry);
+  });
+  const rows=[...byCat.entries()].sort((a,b)=>(b[1].published+b[1].drafts)-(a[1].published+a[1].drafts));
+  table.innerHTML=rows.length?rows.map(([cat,s])=>'<tr><td><strong>'+esc(cat)+'</strong></td><td>'+s.published+'</td><td>'+s.drafts+'</td><td>'+(s.published+s.drafts)+'</td><td>'+s.words.toLocaleString()+'</td></tr>').join(''):'<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--gray)">No posts yet. <a href="create-blog.html">Create your first post!</a></td></tr>';
+ }catch(err){table.innerHTML='<tr><td colspan="5">Unable to load analytics: '+esc(err.message)+'</td></tr>'}
+}
+
 document.addEventListener('DOMContentLoaded',async()=>{
  initMobileNav();const user=await currentUser();await updateNav(user);$('sidebarLogout')?.addEventListener('click',event=>{event.preventDefault();handleLogout()});
- registerForm();loginForm();loadHome();dashboard();createBlog();blogDetails();profilePage();
+ registerForm();loginForm();loadHome();dashboard();createBlog();blogDetails();profilePage();analyticsPage();
 });
